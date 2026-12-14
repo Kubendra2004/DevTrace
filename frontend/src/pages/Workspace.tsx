@@ -32,7 +32,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { api, cache, getSession, setSession, when } from "../services/api";
+import { api, cache, getSession, isDemoMode, setSession, when } from "../services/api";
 import {
   Badge,
   Brand,
@@ -408,6 +408,22 @@ export function Workspace() {
             </div>
           </div>
           <ErrorBox error={error} />
+          {isDemoMode() && (
+            <div className="demo-banner" role="status">
+              <strong>Demo mode</strong> — Data persists in browser
+              localStorage only. No backend required.{" "}
+              <button
+                className="link"
+                onClick={() => {
+                  localStorage.removeItem("devtrace-demo-mode");
+                  localStorage.removeItem("devtrace-demo");
+                  window.location.reload();
+                }}
+              >
+                Reset demo data
+              </button>
+            </div>
+          )}
           {q.error ? (
             <>
               <ErrorBox error={q.error} />

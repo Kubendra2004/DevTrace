@@ -7,6 +7,40 @@ export const cache = new QueryClient({
   },
 });
 export type Session = { access_token: string; email: string };
+
+const DEMO_KEY = "devtrace-demo-mode";
+export function isDemoMode(): boolean {
+  if (typeof URLSearchParams !== "undefined" && typeof location !== "undefined") {
+    try {
+      if (new URLSearchParams(location.search).has("demo")) return true;
+    } catch {}
+  }
+  try {
+    return localStorage.getItem(DEMO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function enableDemoMode() {
+  try {
+    localStorage.setItem(DEMO_KEY, "1");
+  } catch {}
+}
+
+export function disableDemoMode() {
+  try {
+    localStorage.removeItem(DEMO_KEY);
+  } catch {}
+}
+
+let demoModule: typeof import("./api.demo") | null = null;
+async function getDemoApi() {
+  if (!demoModule) demoModule = await import("./api.demo");
+  return demoModule;
+}
+
+// --- Real (backend) implementation ---
 let session: Session | null = null;
 let refreshTask: Promise<Session | null> | null = null;
 let initialized = false;
@@ -50,11 +84,11 @@ export async function restore() {
 export async function bootstrap() {
   if (!initialized) await restore();
 }
-export async function api<T>(
+export async function realApi<T>(
   path: string,
   method = "GET",
   body?: unknown,
-  again = true,
+  again = true
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -71,7 +105,7 @@ export async function api<T>(
     !path.startsWith("/auth/") &&
     (await restore())
   )
-    return api<T>(path, method, body, false);
+    return realApi<T>(path, method, body, false);
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw Error(
@@ -81,6 +115,20 @@ export async function api<T>(
     );
   }
   return res.status === 204 ? (undefined as T) : res.json();
+}
+
+// --- Public API: delegates to demo or real based on mode ---
+export async function api<T>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+  again = true
+): Promise<T> {
+  if (isDemoMode()) {
+    const demo = await getDemoApi();
+    return demo.api<T>(path, method, body, again);
+  }
+  return realApi<T>(path, method, body, again);
 }
 export const when = (seconds: number) =>
   new Date(seconds * 1000).toLocaleString(undefined, {
