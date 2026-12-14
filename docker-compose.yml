@@ -1,0 +1,21 @@
+services:
+  api:
+    build: ./backend
+    volumes:
+      - workspace:/srv/devtrace/.devtrace
+    environment:
+      DEVTRACE_RETENTION_DAYS: ${DEVTRACE_RETENTION_DAYS:-30}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:8080"
+volumes:
+  workspace:
