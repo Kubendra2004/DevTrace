@@ -194,7 +194,10 @@ export async function api<T>(
         return page(eps, 50) as unknown as T;
       }
       if (method === "POST") {
-        const data = body as Partial<Endpoint> & { preserve_headers?: boolean };
+        const data = body as Partial<Endpoint> & {
+          preserve_headers?: boolean;
+          headers?: Record<string, string>;
+        };
         const endpoint: Endpoint = {
           id: uid(),
           project_id: pid,
@@ -379,10 +382,10 @@ export const cache = {
 
 export const getSession = () => {
   try {
-    return (loadStore().session as Session) | null;
+    return (loadStore().session as Session) ?? null;
   } catch {
     return null;
-  };
+  }
 };
 
 export const setSession = (session: Session | null) => {
