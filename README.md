@@ -99,4 +99,10 @@ Local and private destinations are blocked, including other apps on your laptop.
 
 ## Release scope
 
-The native single-user-machine deployment supports multiple isolated local accounts. Distributed workers, external alert delivery and hosted deployment are future work. GitHub submission awaits maintainer testing and explicit authorization. See the [phase plan](IMPLEMENTATION_PLAN.md), [development log](DEVELOPMENT_LOG.md) and [MIT license](LICENSE).
+The native installation supports multiple isolated local accounts. Distributed workers, external alert delivery and hosted backend deployment are future work. See the [phase plan](IMPLEMENTATION_PLAN.md), [development log](DEVELOPMENT_LOG.md) and [MIT license](LICENSE).
+
+## GitHub Pages
+
+The Pages workflow on `main` builds the browser-only `static-demo` branch. Keep the Pages source set to GitHub Actions and the github-pages environment restricted to main. Push the demo changes first when introducing the workflow. Changes to the workflow on main trigger a build, as do successful verification runs for subsequent static-demo pushes. A manual run from main rebuilds the latest demo commit.
+
+The public preview uses browser storage, hash-based navigation under `/DevTrace/` and simulated requests. The native app provides real API execution, authentication and monitoring.

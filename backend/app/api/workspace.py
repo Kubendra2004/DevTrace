@@ -203,7 +203,10 @@ async def check_endpoint(p: str, e: str, req: Request, user: User):
         job = claim(state, e)
         if not job:
             raise HTTPException(409, "Endpoint is paused or a check is running.")
-        return {"result_id": await run_check(state, job)}
+        result_id = await run_check(state, job)
+        if result_id is None:
+            raise HTTPException(409, "The endpoint changed before the check completed.")
+        return {"result_id": result_id}
 
 
 @router.post("/{p}/playground/execute", response_model=out.ResponsePreview)

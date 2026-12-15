@@ -1,4 +1,18 @@
 import { test, expect } from "@playwright/test";
+test("recovers when the API becomes available", async ({ page }) => {
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({ status: 503, body: "Unavailable" }),
+  );
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText(
+    "Could not reach the API",
+  );
+  await page.unroute("**/api/v1/auth/refresh");
+  await page.getByRole("button", { name: "Retry connection" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+});
 test("local workspace from registration through recovery and logout", async ({
   page,
 }) => {

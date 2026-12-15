@@ -1,0 +1,66 @@
+name: Deploy DevTrace static demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/pages.yml"]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Verify DevTrace"]
+    types: [completed]
+    branches: [static-demo]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devtrace-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || 'refs/heads/static-demo' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the browser-only workspace
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:pages
+      - name: Verify the project path without an API server
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

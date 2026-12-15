@@ -84,6 +84,7 @@ def parse_url(value):
         or "#" in value
         or "%" in parsed.netloc
         or port not in {None, 80, 443}
+        or url.port not in {None, 80, 443}
     ):
         raise DestinationError(
             "Use public HTTP(S) on port 80 or 443 without user info or fragments."
@@ -194,7 +195,7 @@ async def execute(spec):
         result.error = "timeout"
     except socket.gaierror:
         result.error = "dns"
-    except (DestinationError, ValueError, UnicodeError, httpx.InvalidURL):
+    except (ValueError, RecursionError, httpx.InvalidURL):
         result.error = "invalid"
     except httpx.RequestError as error:
         cause = error

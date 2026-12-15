@@ -32,3 +32,7 @@ async def test_openapi_describes_liveness(client):
     document = response.json()
     assert document["info"]["title"] == "DevTrace"
     assert "200" in document["paths"]["/health/live"]["get"]["responses"]
+    response_schema = document["paths"]["/api/v1/projects/{p}/analytics"]["get"][
+        "responses"
+    ]["200"]["content"]["application/json"]["schema"]
+    assert response_schema["$ref"].endswith("/Analytics")

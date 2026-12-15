@@ -78,7 +78,7 @@ class ResponsePreview(HistoryEntry):
 
 
 class CheckReceipt(BaseModel):
-    result_id: str | None
+    result_id: str
 
 
 class IncidentView(BaseModel):

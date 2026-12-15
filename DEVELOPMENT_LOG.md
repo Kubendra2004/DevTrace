@@ -2,19 +2,34 @@
 
 ## v1.0 progress
 
-**1 of 9 phases complete (11% by phase count).**
+**8 of 9 phases complete. GitHub Pages publication is pending.**
 
 | Phase | Status |
 | --- | --- |
 | 1. Repository and architecture | Complete |
-| 2. Authentication and database | Upcoming |
-| 3. API playground | Upcoming |
-| 4. Automated monitoring | Upcoming |
-| 5. Incidents and diagnostics | Upcoming |
-| 6. Frontend integration | Upcoming |
-| 7. Testing and security audit | Upcoming |
-| 8. Documentation and release | Upcoming |
-| 9. GitHub submission | Upcoming, requires authorization |
+| 2. Authentication and database | Complete |
+| 3. API playground | Complete |
+| 4. Automated monitoring | Complete |
+| 5. Incidents and diagnostics | Complete |
+| 6. Frontend integration | Complete |
+| 7. Testing and security audit | Complete for the local workflow |
+| 8. Documentation and release | Native release prepared |
+| 9. GitHub submission | Both branches published previously. Pages repair awaits push and hosted verification. |
+
+## 2026-12-15 · Native verification and Pages repair
+
+| Phase | Implementation, files and evidence |
+| --- | --- |
+| 2 | backend/app/api/auth.py, core, models/v1.py, repositories, schemas and alembic implement isolated SQLite accounts and projects, Argon2id, expiring JWTs, refresh rotation and replay revocation. Pytest exercised new databases, ownership and session expiry. |
+| 3 | backend/app/services/outbound.py and api/workspace.py implement bounded execution, pinned public destinations and metadata history. tests/test_outbound.py and test_workflow.py cover controlled transports, seven methods, DNS, headers, TLS, redirects and limits. |
+| 4 | backend/app/workers/monitor.py schedules checks in one process with leased claims and retention. Restart, stale completion and pruning tests passed. A discarded manual completion now returns 409. |
+| 5 | backend/app/services/analytics.py and diagnostics.py implement sampled availability, continuous P95 and structured findings. Tests covered empty ranges, status rules, incident opening and recovery. |
+| 6 | frontend/src contains the integrated React workspace. The production build and browser journeys covered registration, project and endpoint creation, incidents, diagnostics, history, session restore, mobile settings and reconnection. |
+| 7 | Backend Ruff checks and 50 Python tests passed. Frontend Prettier, TypeScript, three Vitest tests and two Playwright journeys passed. npm audit reported zero known vulnerabilities with the updated Vitest lockfile. The Python dependency audit reported zero known vulnerabilities across 37 packages. |
+| 8 | README.md, ARCHITECTURE.md, SECURITY.md, lockfiles and .github/workflows/ci.yml document and verify the native setup. The public main verification run 49268918307 succeeded on a GitHub runner. Local browser tests used isolated databases and mock upstream services. Docker remains optional and unverified locally. |
+| 9 | Run 49268610771 failed during setup-node because its cache searched the root for the npm lockfile. The github-pages environment permits main only. The replacement .github/workflows/pages.yml runs from main and builds static-demo with frontend/package-lock.json. |
+
+The separate static-demo checkout includes browser-only initialization, hash navigation, local demo history, simulated checks and a Playwright test in frontend/pages-tests. The Pages production build and Edge test passed under /DevTrace/ without an API server. The public demo returned 404 before the repair. The new workflow and hosted URL still require verification after publication.
 
 ## 2026-12-14 · Native startup for low-memory machines
 
