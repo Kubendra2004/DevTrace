@@ -2,7 +2,7 @@
 
 ## v1.0 progress
 
-**8 of 9 phases complete. GitHub Pages publication is pending.**
+**9 of 9 phases complete.** [Open the GitHub Pages demo](https://kubendra2004.github.io/DevTrace/).
 
 | Phase | Status |
 | --- | --- |
@@ -14,7 +14,13 @@
 | 6. Frontend integration | Complete |
 | 7. Testing and security audit | Complete for the local workflow |
 | 8. Documentation and release | Native release prepared |
-| 9. GitHub submission | Both branches published previously. Pages repair awaits push and hosted verification. |
+| 9. GitHub submission | Both branches published, CI passed and the public Pages demo was verified. |
+
+## 2026-12-15 · Publication and live verification
+
+Published static-demo commit `37179ee` followed by main commit `da87ef9`. GitHub verified both branches and deployed the browser-only preview from the protected main environment. [Static-demo verification](https://github.com/Kubendra2004/DevTrace/actions/runs/49469068103) · [Main verification](https://github.com/Kubendra2004/DevTrace/actions/runs/49469094524) · [Pages deployment](https://github.com/Kubendra2004/DevTrace/actions/runs/49469094601)
+
+The public project URL returned HTTP 200. An isolated Edge session created a project and endpoint, refreshed the endpoint route, simulated an outage, inspected its timeline, and verified resolution after a healthy check. Browser storage held the test data. Real HTTP execution and scheduled checks run in the native application.
 
 ## 2026-12-15 · Native verification and Pages repair
 
@@ -29,7 +35,7 @@
 | 8 | README.md, ARCHITECTURE.md, SECURITY.md, lockfiles and .github/workflows/ci.yml document and verify the native setup. The public main verification run 49268918307 succeeded on a GitHub runner. Local browser tests used isolated databases and mock upstream services. Docker remains optional and unverified locally. |
 | 9 | Run 49268610771 failed during setup-node because its cache searched the root for the npm lockfile. The github-pages environment permits main only. The replacement .github/workflows/pages.yml runs from main and builds static-demo with frontend/package-lock.json. |
 
-The separate static-demo checkout includes browser-only initialization, hash navigation, local demo history, simulated checks and a Playwright test in frontend/pages-tests. The Pages production build and Edge test passed under /DevTrace/ without an API server. The public demo returned 404 before the repair. The new workflow and hosted URL still require verification after publication.
+The separate static-demo checkout includes browser-only initialization, hash navigation, local demo history, simulated checks and a Playwright test in frontend/pages-tests. The Pages production build and Edge test passed under /DevTrace/ without an API server. The public demo returned 404 before the repair.
 
 ## 2026-12-14 · Native startup for low-memory machines
 
