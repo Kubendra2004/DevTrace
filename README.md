@@ -1,5 +1,13 @@
 # DevTrace
 
+## GitHub Pages demo
+
+The `static-demo` branch builds a browser-only preview. Run `npm ci`, `npm run build:pages` and `npm run test:pages` from frontend with Playwright Chromium installed. On Windows, set `$env:DEVTRACE_BROWSER_CHANNEL = "msedge"` to use Edge. To preview manually, run `npm exec -- vite preview --base /DevTrace/` and open the displayed project URL.
+
+The demo stores projects in this browser and simulates manual checks and playground requests. Use sample data only. A URL path ending in `/unavailable` returns a simulated 503. Other paths return a simulated 200. Set the failure threshold to one and run a manual check to inspect an incident, then change the path and check again to see recovery. Scheduled live monitoring requires the native app.
+
+The deployment workflow runs on `main` after successful verification of a push to this branch. It builds the exact verified commit. Manual runs on main use the current static-demo tip.
+
 **Monitor. Debug. Understand.**
 
 DevTrace is a local workspace for testing HTTP requests, monitoring public API endpoints and investigating incidents. Run one Python worker and a frontend dev server. SQLite stores the workspace on disk. No paid API, Docker installation or external database is required.

@@ -10,7 +10,11 @@ export type Session = { access_token: string; email: string };
 
 const DEMO_KEY = "devtrace-demo-mode";
 export function isDemoMode(): boolean {
-  if (typeof URLSearchParams !== "undefined" && typeof location !== "undefined") {
+  if (import.meta.env.MODE === "pages") return true;
+  if (
+    typeof URLSearchParams !== "undefined" &&
+    typeof location !== "undefined"
+  ) {
     try {
       if (new URLSearchParams(location.search).has("demo")) return true;
     } catch {}
@@ -82,13 +86,20 @@ export async function restore() {
   return refreshTask;
 }
 export async function bootstrap() {
+  if (isDemoMode()) {
+    setSession({
+      email: "demo@devtrace.example",
+      access_token: "browser-demo",
+    });
+    return;
+  }
   if (!initialized) await restore();
 }
 export async function realApi<T>(
   path: string,
   method = "GET",
   body?: unknown,
-  again = true
+  again = true,
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -122,11 +133,11 @@ export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
-  again = true
+  again = true,
 ): Promise<T> {
   if (isDemoMode()) {
     const demo = await getDemoApi();
-    return demo.api<T>(path, method, body, again);
+    return demo.api<T>(path, method, body);
   }
   return realApi<T>(path, method, body, again);
 }

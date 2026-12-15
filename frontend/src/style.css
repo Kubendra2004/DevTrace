@@ -849,7 +849,8 @@ dialog .actions {
 .demo-banner {
   background: var(--soft);
   border: 1px solid var(--accent);
-  color: var(--ink);
+  color: var(--fg);
+  flex-wrap: wrap;
   border-radius: 6px;
   padding: 10px 14px;
   font-size: 13px;

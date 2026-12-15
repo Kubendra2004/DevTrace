@@ -1,4 +1,8 @@
-export type Session = { access_token: string; email: string; expires_in: number };
+export type Session = {
+  access_token: string;
+  email: string;
+  expires_in: number;
+};
 export type Project = {
   id: string;
   name: string;

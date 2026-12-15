@@ -1,10 +1,17 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter } from "react-router-dom";
-import { bootstrap, cache, getSession, subscribe } from "./services/api";
+import { BrowserRouter, HashRouter } from "react-router-dom";
+import {
+  bootstrap,
+  cache,
+  getSession,
+  isDemoMode,
+  subscribe,
+} from "./services/api";
 import { Auth } from "./pages/Auth";
 import { Workspace } from "./pages/Workspace";
 import { Brand, Button, ErrorBox, Loading } from "./components/ui";
+const Router = isDemoMode() ? HashRouter : BrowserRouter;
 export function App() {
   const session = useSyncExternalStore(subscribe, getSession),
     [ready, setReady] = useState(false),
@@ -26,7 +33,7 @@ export function App() {
   }, [attempt]);
   return (
     <QueryClientProvider client={cache}>
-      <BrowserRouter>
+      <Router>
         {ready ? (
           session ? (
             <Workspace />
@@ -48,7 +55,7 @@ export function App() {
             )}
           </main>
         )}
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   );
 }

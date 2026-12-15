@@ -32,7 +32,14 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { api, cache, getSession, isDemoMode, setSession, when } from "../services/api";
+import {
+  api,
+  cache,
+  getSession,
+  isDemoMode,
+  setSession,
+  when,
+} from "../services/api";
 import {
   Badge,
   Brand,
@@ -318,7 +325,11 @@ export function Workspace() {
         </nav>
         <div className="sidefoot">
           <a
-            href="/docs"
+            href={
+              isDemoMode()
+                ? "https://github.com/Kubendra2004/DevTrace/blob/main/ARCHITECTURE.md"
+                : "/docs"
+            }
             target="_blank"
             rel="noreferrer"
             title="API documentation"
@@ -410,12 +421,17 @@ export function Workspace() {
           <ErrorBox error={error} />
           {isDemoMode() && (
             <div className="demo-banner" role="status">
-              <strong>Demo mode</strong> — Data persists in browser
-              localStorage only. No backend required.{" "}
+              <strong>Browser demo</strong> · Checks and requests are simulated.
+              Use sample data only.{" "}
               <button
                 className="link"
                 onClick={() => {
-                  localStorage.removeItem("devtrace-demo-mode");
+                  if (
+                    !window.confirm(
+                      "Delete all demo projects and history in this browser?",
+                    )
+                  )
+                    return;
                   localStorage.removeItem("devtrace-demo");
                   window.location.reload();
                 }}
@@ -495,18 +511,20 @@ export function Workspace() {
                           <h3>Signed in as</h3>
                           <p>{getSession()?.email}</p>
                         </div>
-                        <Button
-                          disabled={busy}
-                          onClick={() =>
-                            action(async () => {
-                              await api("/auth/logout", "POST");
-                              setSession(null);
-                            }, "Signed out")
-                          }
-                        >
-                          <LogOut size={15} />
-                          Sign out
-                        </Button>
+                        {!isDemoMode() && (
+                          <Button
+                            disabled={busy}
+                            onClick={() =>
+                              action(async () => {
+                                await api("/auth/logout", "POST");
+                                setSession(null);
+                              }, "Signed out")
+                            }
+                          >
+                            <LogOut size={15} />
+                            Sign out
+                          </Button>
+                        )}
                       </div>
                     </Panel>
                   }
@@ -517,7 +535,8 @@ export function Workspace() {
           )}
         </main>
         <footer>
-          <Activity size={14} /> DevTrace <span>Local workspace</span>
+          <Activity size={14} /> DevTrace{" "}
+          <span>{isDemoMode() ? "Browser demo" : "Local workspace"}</span>
         </footer>
       </div>
       {dialog?.kind === "project" && (
